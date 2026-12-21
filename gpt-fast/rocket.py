@@ -286,8 +286,10 @@ class RocketKVCache(nn.Module):
             v_tmp: Tensor = self.orig_v_cache
             k_tmp[:, :, input_pos] = k_val
             v_tmp[:, :, input_pos] = v_val
-            k_val = k_tmp[:,:,:input_pos[-1]]
-            v_val = v_tmp[:,:,:input_pos[-1]]
+            # input_pos contains zero-based positions, including the last prompt token.
+            prompt_end = input_pos[-1] + 1
+            k_val = k_tmp[:, :, :prompt_end]
+            v_val = v_tmp[:, :, :prompt_end]
             len_q, len_k = q.size(-2), k_val.size(-2)
             assert len_k > self.prompt_budget
             window_size = self.config.window_size[0]
